@@ -20,13 +20,14 @@ import org.jooq.PlainSQL;
 import org.jooq.QueryPart;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -96,6 +97,11 @@ public class VirtualCollection extends TableImpl<VirtualCollectionRecord> {
      * The column <code>public.virtual_collection.data</code>.
      */
     public final TableField<VirtualCollectionRecord, JSONB> DATA = createField(DSL.name("data"), SQLDataType.JSONB.nullable(false), this, "");
+
+    /**
+     * The column <code>public.virtual_collection.countries</code>.
+     */
+    public final TableField<VirtualCollectionRecord, String[]> COUNTRIES = createField(DSL.name("countries"), SQLDataType.CLOB.array(), this, "");
 
     private VirtualCollection(Name alias, Table<VirtualCollectionRecord> aliased) {
         this(alias, aliased, (Field<?>[]) null, null);
@@ -180,7 +186,7 @@ public class VirtualCollection extends TableImpl<VirtualCollectionRecord> {
      */
     @Override
     public VirtualCollection where(Condition condition) {
-        return new VirtualCollection(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new VirtualCollection(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -247,7 +253,7 @@ public class VirtualCollection extends TableImpl<VirtualCollectionRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public VirtualCollection whereExists(Select<?> select) {
+    public VirtualCollection whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -255,7 +261,7 @@ public class VirtualCollection extends TableImpl<VirtualCollectionRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public VirtualCollection whereNotExists(Select<?> select) {
+    public VirtualCollection whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }
